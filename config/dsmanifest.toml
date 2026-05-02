@@ -1,0 +1,4 @@
+# dsmanifest defaults
+# data_dir holds dataset shards; manifest is the generated output.
+data_dir = "data/shards"
+manifest = "manifests/dataset.txt"
