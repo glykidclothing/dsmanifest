@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+# shellcheck source=../lib/manifest.sh
+. "$ROOT/lib/manifest.sh"
+
+main() {
+  local cmd=${1:-help}
+  shift || true
+
+  local config=$DSM_DEFAULT_CONFIG data= out=
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --config) config=${2:?--config needs a path}; shift 2 ;;
+      --data) data=${2:?--data needs a path}; shift 2 ;;
+      --out) out=${2:?--out needs a path}; shift 2 ;;
+      *) dsm_die "unknown option: $1" ;;
+    esac
+  done
+
+  case $cmd in
+    scan)
+      data=$(dsm_resolve "$config" "$data" data_dir)
+      out=$(dsm_resolve "$config" "$out" manifest)
+      dsm_scan "$config" "$data" "$out"
+      ;;
+    verify)
+      data=$(dsm_resolve "$config" "$data" data_dir)
+      out=$(dsm_resolve "$config" "$out" manifest)
+      dsm_verify "$data" "$out"
+      ;;
+    help|-h|--help)
+      dsm_usage
+      ;;
+    *)
+      dsm_usage >&2
+      dsm_die "unknown command: $cmd"
+      ;;
+  esac
+}
+
+main "$@"
